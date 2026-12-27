@@ -167,6 +167,14 @@ impl ToLaTeX for UnitExpr {
     }
 }
 
+fn scientific_factor(exp: i64) -> String {
+    match exp {
+        0 => String::new(),
+        1 => "\\times 10".to_string(),
+        _ => format!("\\times 10^{{{}}}", exp),
+    }
+}
+
 impl ToLaTeX for Val {
     fn to_latex_ext(&self, args: &FormatArgs) -> Result<LaTeX, CalcError> {
         Ok(match &args.unit_hint {
@@ -182,10 +190,10 @@ impl ToLaTeX for Val {
                     };
 
                     format!(
-                        "{:.*} \\times 10^{{{}}} \\ {} ",
+                        "{:.*} {} \\ {} ",
                         max_digits,
                         self.num,
-                        self.unit.exp - unit.exp,
+                        scientific_factor(self.unit.exp - unit.exp),
                         pretty_string.to_latex()?.to_string()
                     )
                 } else {
@@ -243,10 +251,10 @@ impl ToLaTeX for Val {
                             };
 
                             format!(
-                                "{:.*}\\times 10^{{{}}} \\ {}",
+                                "{:.*}{} \\ {}",
                                 max_digits,
                                 num,
-                                self.unit.exp - display_exp * largest_power,
+                                scientific_factor(self.unit.exp - display_exp * largest_power),
                                 unit_str
                             )
                         } else {
@@ -270,8 +278,10 @@ impl ToLaTeX for Val {
                         };
 
                         format!(
-                            "{:.*}\\times 10^{{{}}}",
-                            max_digits, self.num, self.unit.exp
+                            "{:.*}{}",
+                            max_digits,
+                            self.num,
+                            scientific_factor(self.unit.exp)
                         )
                     } else {
                         let num = self.num * 10f64.powi(self.unit.exp as i32);
